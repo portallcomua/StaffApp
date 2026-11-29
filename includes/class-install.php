@@ -13,7 +13,7 @@ class StaffApp_Install {
         global $wpdb;
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
         $cc = $wpdb->get_charset_collate();
-        $p = $wpdb->prefix;
+        $p  = $wpdb->prefix;
 
         dbDelta("CREATE TABLE {$p}staffapp_employees (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -104,21 +104,24 @@ class StaffApp_Install {
         global $wpdb;
         $t = $wpdb->prefix . 'staffapp_settings';
         self::set_default($t, 'manager_password', wp_hash_password('1111'));
-        self::set_default($t, 'license_key', '');
-        self::set_default($t, 'license_domain', parse_url(home_url(), PHP_URL_HOST));
-        self::set_default($t, 'license_status', 'inactive');
         self::set_default($t, 'test_mode', '1');
+        self::set_default($t, 'face_detector', 'ssd_mobilenet');
+        self::set_default($t, 'face_provider', 'local');
+        self::set_default($t, 'plate_provider', 'local');
+        self::set_default($t, 'github_repo', 'portallcomua/StaffApp');
+
         if (!get_option('staffapp_company_name')) update_option('staffapp_company_name', get_bloginfo('name'));
-        if (!get_option('staffapp_face_threshold')) update_option('staffapp_face_threshold', '0.48');
+        if (!get_option('staffapp_face_threshold')) update_option('staffapp_face_threshold', '0.46');
+
         $guards = $wpdb->prefix . 'staffapp_guards';
-        $cnt = (int)$wpdb->get_var("SELECT COUNT(*) FROM $guards");
-        if (!$cnt) $wpdb->insert($guards, ['name'=>'Охоронець 1','password'=>wp_hash_password('111')]);
+        $cnt = (int) $wpdb->get_var("SELECT COUNT(*) FROM $guards");
+        if (!$cnt) $wpdb->insert($guards, ['name' => 'Охоронець 1', 'password' => wp_hash_password('111')]);
     }
 
     private static function set_default($table, $key, $value) {
         global $wpdb;
         $exists = $wpdb->get_var($wpdb->prepare("SELECT id FROM $table WHERE setting_key=%s", $key));
-        if (!$exists) $wpdb->insert($table, ['setting_key'=>$key,'setting_value'=>$value]);
+        if (!$exists) $wpdb->insert($table, ['setting_key' => $key, 'setting_value' => $value]);
     }
 
     public static function uploads() {
@@ -130,11 +133,11 @@ class StaffApp_Install {
     public static function page() {
         if (!get_page_by_path('staffapp')) {
             wp_insert_post([
-                'post_title' => 'StaffApp',
-                'post_name' => 'staffapp',
+                'post_title'   => 'StaffApp',
+                'post_name'    => 'staffapp',
                 'post_content' => '[staffapp]',
-                'post_status' => 'publish',
-                'post_type' => 'page'
+                'post_status'  => 'publish',
+                'post_type'    => 'page',
             ]);
         }
     }
